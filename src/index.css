@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root { font-family: 'Inter', sans-serif; color: #151936; background: #f6f7fc; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --ink: #151936; --muted: #777d91; --primary: #6845e8; --lavender: #f1edff; --line: #e7e9f1; --paper: #fff; --coral: #ff6b6b; --cyan: #26c6da; }
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 96px; }
+body { margin: 0; min-width: 320px; background: #fafafc; }
+body, button, input, select { font-family: 'Inter', sans-serif; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #a69fff; outline-offset: 3px; }
+img { display: block; max-width: 100%; }
+::selection { color: #fff; background: #6254e7; }

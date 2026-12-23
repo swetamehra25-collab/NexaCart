@@ -1,0 +1,21 @@
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Heart, Minus, Plus, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { products } from '../data/products'
+import ProductCard from '../components/ProductCard'
+import { useCart } from '../hooks/useCart'
+import { useWishlist } from '../hooks/useWishlist'
+
+export default function ProductDetails({ notify }) {
+  const { productId } = useParams()
+  const navigate = useNavigate()
+  const product = products.find((item) => item.id === productId)
+  const [quantity, setQuantity] = useState(1)
+  const { addItem } = useCart()
+  const { toggleItem, isWishlisted } = useWishlist()
+  if (!product) return <main className="product-not-found"><span>404 · FIND NOT FOUND</span><h1>This good find wandered off.</h1><p>Browse the collection to discover something new.</p><Link className="account-primary-button" to="/">Back to shopping <ArrowRight size={16}/></Link></main>
+  const related = products.filter((item) => item.id !== product.id && (item.group === product.group || item.category === product.category)).slice(0, 4)
+  const addToBag = () => { Array.from({ length: quantity }).forEach(() => addItem(product)); notify(`${quantity} × ${product.name} added to your bag`) }
+  const discount = Math.round((1 - product.price / product.originalPrice) * 100)
+  return <main className="detail-page"><div className="detail-crumb"><button onClick={() => navigate(-1)}><ArrowLeft size={15}/> Go back</button><span>/</span><Link to="/">Home</Link><span>/</span><span>{product.category}</span><span>/</span><b>{product.name}</b></div><section className="detail-main"><div className="detail-gallery"><div className="detail-image"><img src={product.image} alt={product.name}/><span className="detail-image-badge">{product.badge || `${discount}% OFF`}</span></div><div className="detail-image-caption"><BadgeCheck size={15}/> Carefully picked by NexaCart</div></div><div className="detail-copy"><span className="detail-category">{product.group} <span>·</span> {product.category}</span><h1>{product.name}</h1><div className="detail-rating"><span className="rating-stars"><Star size={15} fill="currentColor"/>{product.rating.toFixed(1)}</span><span>{product.reviews} verified reviews</span><span className="in-stock"><i/> In stock</span></div><div className="detail-price"><strong>${product.price.toFixed(2)}</strong><del>${product.originalPrice.toFixed(2)}</del><span>Save {discount}%</span></div><p className="detail-description">{product.description}</p><div className="detail-perks"><div><Truck size={18}/><span><b>Complimentary delivery</b><small>On orders over $50</small></span></div><div><ShieldCheck size={18}/><span><b>Shopping, made secure</b><small>Protected checkout experience</small></span></div></div><div className="detail-buy"><div className="detail-quantity"><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity"><Minus size={14}/></button><span>{quantity}</span><button onClick={() => setQuantity(quantity + 1)} aria-label="Increase quantity"><Plus size={14}/></button></div><button className="account-primary-button detail-add" onClick={addToBag}><ShoppingBag size={17}/> Add to bag · ${(quantity * product.price).toFixed(2)}</button><button className={`detail-wishlist ${isWishlisted(product.id) ? 'wish-active' : ''}`} onClick={() => toggleItem(product)} aria-label="Toggle wishlist"><Heart size={19} fill={isWishlisted(product.id) ? 'currentColor' : 'none'}/></button></div><div className="detail-specs"><h2>Product highlights</h2><p>{product.description}</p><dl>{Object.entries(product.specs || {}).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></div><div className="detail-demo-note">NexaCart is a storefront demonstration. Product information and availability are illustrative.</div></div></section>{related.length > 0 && <section className="detail-related"><div className="section-heading"><div><span className="eyebrow">A FEW MORE GOOD FINDS</span><h2>You may also <em>like</em></h2></div></div><div className="products-grid">{related.map((item) => <ProductCard key={item.id} product={item} onAdded={notify}/>)}</div></section>}</main>
+}
